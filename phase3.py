@@ -6,6 +6,57 @@ import suwayomi
 import reporter
 
 
+def _category_names(entry) -> list[str]:
+    raw = []
+    if entry.metadata.get("category"):
+        raw.append(entry.metadata["category"])
+    raw.extend(entry.metadata.get("categories", []))
+    names = []
+    seen = set()
+    for name in raw:
+        cleaned = str(name).strip()
+        key = cleaned.casefold()
+        if cleaned and key not in seen:
+            names.append(cleaned)
+            seen.add(key)
+    return names
+
+
+def _load_category_cache(url: str) -> dict[str, int]:
+    cache = {}
+    for category in suwayomi.get_categories(url):
+        cache[category["name"].casefold()] = category["id"]
+    return cache
+
+
+def _ensure_category(url: str, cache: dict[str, int], name: str) -> int | None:
+    key = name.casefold()
+    if key in cache:
+        return cache[key]
+
+    category = suwayomi.create_category(url, name)
+    if not category:
+        return None
+
+    cache[key] = category["id"]
+    return category["id"]
+
+
+def _assign_categories(url: str, manga_id: int, names: list[str],
+                       cache: dict[str, int]) -> tuple[list[str], list[str]]:
+    assigned = []
+    failed = []
+    for name in names:
+        category_id = _ensure_category(url, cache, name)
+        if category_id is None:
+            failed.append(name)
+            continue
+        if suwayomi.assign_category(url, manga_id, category_id):
+            assigned.append(name)
+        else:
+            failed.append(name)
+    return assigned, failed
+
 
 def _best_source_name(sources: list[dict], source_id: str) -> str:
     for s in sources:
@@ -22,6 +73,7 @@ def import_mappings(mappings: list[ResolvedMapping], instances: dict[str, dict],
 
     if sources_cache is None:
         sources_cache = {}
+    category_cache: dict[str, dict[str, int]] = {}
 
     for i, m in enumerate(mappings, 1):
         entry = m.source_entry
@@ -67,7 +119,23 @@ def import_mappings(mappings: list[ResolvedMapping], instances: dict[str, dict],
             stats["imported"] += 1
             reporter.record_import(entry, manga["id"], "imported")
 
-        # Categories disabled - all manga go to default category
+        category_names = _category_names(entry)
+        if category_names:
+            if dry_run:
+                log("P3", i, total, primary, src_name,
+                    f"[DRY RUN] would assign categories: {', '.join(category_names)}")
+            else:
+                if url not in category_cache:
+                    category_cache[url] = _load_category_cache(url)
+                cache = category_cache[url]
+                assigned, failed = _assign_categories(url, manga["id"], category_names, cache)
+                if assigned:
+                    log("P3", i, total, primary, src_name,
+                        f"categories: {', '.join(assigned)}")
+                if failed:
+                    stats["errors"] += 1
+                    log("P3", i, total, primary, src_name,
+                        f"FAILED categories: {', '.join(failed)}")
 
         if bind_tracker and al_id and not dry_run:
             ok = suwayomi.bind_tracker(url, manga["id"], al_id)

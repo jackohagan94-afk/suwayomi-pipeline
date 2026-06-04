@@ -21,6 +21,10 @@
               "type": "array",
               "items": { "type": "string" },
               "description": "Source extension IDs (from Suwayomi) in priority order"
+            },
+            "preferred_source": {
+              "type": "string",
+              "description": "Optional source ID to slightly boost when multiple matches are found"
             }
           },
           "required": ["url"],
@@ -33,6 +37,21 @@
       "description": "Global source IDs (used if per-instance sources not specified)",
       "type": "array",
       "items": { "type": "string" }
+    },
+    "routing": {
+      "description": "Route entries to an instance by genre; leave genres empty for one Suwayomi instance",
+      "type": "object",
+      "properties": {
+        "default_route": { "type": "string", "default": "manga" },
+        "genres": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "lists": {
       "type": "array",
@@ -50,6 +69,11 @@
           },
           "label": { "type": "string", "description": "Display label for logs" },
           "category": { "type": "string", "description": "Suwayomi category to assign" },
+          "categories": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Additional Suwayomi categories to assign"
+          },
           "username": { "type": "string" },
           "status": {
             "type": "array",

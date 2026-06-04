@@ -99,7 +99,7 @@ def resolve(entries: list[NormalizedEntry], instances: dict[str, dict],
             source_entry=entry,
             matched_manga=found_manga,
             confidence=found_score,
-            instance=route,
+            instance=found_source or route,
         ))
 
     return results

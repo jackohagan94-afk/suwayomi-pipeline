@@ -38,15 +38,19 @@ import persist
 VERSION = "2.0.0"
 
 DEFAULT_SOURCES = [
-    "1024627298672457456",
     "2131019126180322627",
-    "734865402529567092",
-    "1201694572804778862",
+    "2499283573021220255",
+    "4972933717624256217",
+    "6084907896154116083",
+    "2528986671771677900",
+    "1024627298672457456",
+    "1678128543826757763",
+    "6247824327199706550",
+    "2522335540328470744",
 ]
 
 DEFAULT_INSTANCES = {
-    "manga": {"url": "http://localhost:4567", "sources": DEFAULT_SOURCES},
-    "ecchi": {"url": "http://localhost:4568", "sources": DEFAULT_SOURCES},
+    "manga": {"url": "http://192.168.76.25:4567", "sources": DEFAULT_SOURCES},
 }
 
 # ── Graceful shutdown ────────────────────────────────────────
@@ -82,8 +86,7 @@ def _ensure_instances(config: dict) -> dict:
         return config["instances"]
     sources = config.get("sources", DEFAULT_SOURCES)
     return {
-        "manga": {"url": "http://localhost:4567", "sources": list(sources)},
-        "ecchi": {"url": "http://localhost:4568", "sources": list(sources)},
+        "manga": {"url": "http://192.168.76.25:4567", "sources": list(sources)},
     }
 
 

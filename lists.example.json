@@ -1,33 +1,17 @@
 {
   "instances": {
     "manga": {
-      "url": "http://localhost:4567",
+      "url": "http://192.168.76.25:4567",
       "sources": [
-        "SOURCE_ID_1",
-        "SOURCE_ID_2"
-      ]
-    },
-    "ecchi": {
-      "url": "http://localhost:4568",
-      "sources": [
-        "SOURCE_ID_3",
-        "SOURCE_ID_4"
-      ]
+        "2131019126180322627",
+        "2499283573021220255"
+      ],
+      "preferred_source": "2131019126180322627"
     }
   },
   "routing": {
     "default_route": "manga",
-    "genres": {
-      "manga": [
-        "Action", "Adventure", "Comedy", "Drama", "Fantasy",
-        "Horror", "Mystery", "Psychological", "Sci-Fi", "Shounen",
-        "Slice of Life", "Sports", "Supernatural", "Thriller",
-        "Seinen", "Shoujo", "Historical", "Isekai"
-      ],
-      "ecchi": [
-        "Ecchi", "Hentai", "Adult"
-      ]
-    }
+    "genres": {}
   },
   "lists": [
     {
@@ -35,12 +19,17 @@
       "sort": "POPULARITY_DESC",
       "count": 100,
       "label": "AniList Popular (Top 100)",
-      "category": "Popular"
+      "route": "manga",
+      "category": "AniList - Popular",
+      "categories": ["Manga", "Rankings"]
     },
     {
       "type": "anilist_user",
       "username": "your_anilist_user",
-      "label": "My List"
+      "label": "My List",
+      "route": "manga",
+      "category": "AniList - My List",
+      "categories": ["Manga"]
     }
   ]
 }

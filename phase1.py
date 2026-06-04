@@ -25,6 +25,7 @@ def ingest(config: dict, token: str | None = None) -> list[NormalizedEntry]:
         ltype = list_cfg.get("type", "")
         route = list_cfg.get("route", "manga")
         category = list_cfg.get("category", "")
+        categories = list_cfg.get("categories", [])
         label = list_cfg.get("label") or list_cfg.get("username") or ltype
 
         entries: list[NormalizedEntry] = []
@@ -70,8 +71,14 @@ def ingest(config: dict, token: str | None = None) -> list[NormalizedEntry]:
 
         for e in entries:
             e.route = route
-            if category and not e.metadata.get("category"):
-                e.metadata["category"] = category
+            category_names = []
+            if category:
+                category_names.append(category)
+            category_names.extend(c for c in categories if c)
+            if category_names:
+                e.metadata["categories"] = list(dict.fromkeys(category_names))
+                if not e.metadata.get("category"):
+                    e.metadata["category"] = category_names[0]
 
         all_entries.extend(entries)
 

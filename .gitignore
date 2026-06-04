@@ -28,6 +28,9 @@ find_specific_refs.sh
 run_pipeline.sh
 run-import.sh
 
+# Secrets
+.env
+
 # OS junk
 .DS_Store
 Thumbs.db

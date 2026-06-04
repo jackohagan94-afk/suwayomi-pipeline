@@ -28,10 +28,10 @@ python3 pipeline.py
 | Phase | What it does |
 |---|---|
 | **Ingest** | Fetches manga lists from AniList (user lists, top rankings, specific IDs) and MyAnimeList stacks |
-| **Route** | Directs entries to `manga` or `ecchi` instances based on genre. `isAdult` always goes to ecchi |
+| **Route** | Directs entries to a configured instance. For a single Suwayomi server, keep all lists on `manga` and use categories for organization |
 | **Dedup** | In-memory SHA-256 dedup + `mappings.json` cross-run skip |
 | **Resolve** | Parallel source search with fuzzy title matching, chapter count verification, early cancellation |
-| **Import** | Adds to library, creates/assigns categories, optionally binds AniList tracker |
+| **Import** | Adds to library, creates/assigns list categories, optionally binds AniList tracker |
 
 ## CLI Options
 
@@ -54,21 +54,41 @@ Copy `lists.example.json` to `lists.json`:
 ```json
 {
   "instances": {
-    "manga": { "url": "http://localhost:4567", "sources": ["SOURCE_ID"] },
-    "ecchi":  { "url": "http://localhost:4568", "sources": ["SOURCE_ID"] }
+    "manga": {
+      "url": "http://192.168.76.25:4567",
+      "sources": ["SOURCE_ID"],
+      "preferred_source": "SOURCE_ID"
+    }
   },
   "routing": {
     "default_route": "manga",
-    "genres": { "manga": ["Action", ...], "ecchi": ["Ecchi", ...] }
+    "genres": {}
   },
   "lists": [
-    { "type": "anilist_user", "username": "your_user", "label": "My List" },
-    { "type": "anilist_top", "sort": "POPULARITY_DESC", "count": 100, "label": "Top 100" }
+    {
+      "type": "anilist_user",
+      "username": "your_user",
+      "label": "My List",
+      "route": "manga",
+      "category": "AniList - My List",
+      "categories": ["Manga"]
+    },
+    {
+      "type": "anilist_top",
+      "sort": "POPULARITY_DESC",
+      "count": 100,
+      "label": "Top 100",
+      "route": "manga",
+      "category": "AniList - Popular",
+      "categories": ["Manga", "Rankings"]
+    }
   ]
 }
 ```
 
 **List types:** `anilist_user`, `anilist_top`, `anilist_ids`, `mal_stack`
+
+`category` is the primary Suwayomi category for that list. `categories` adds secondary buckets such as `Manga`, `Rankings`, `MAL`, `Manhwa`, or `One-shots`.
 
 ## Modules
 
